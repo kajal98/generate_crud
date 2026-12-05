@@ -12,10 +12,15 @@ use Livewire\Component;
 class SiteSettings extends Component
 {
     public string $title = '';
+
     public string $email = '';
+
     public string $phone_1 = '';
+
     public string $phone_2 = '';
+
     public string $copy_right = '';
+
     public string $site_visitors = '';
 
     public ?string $message = null;

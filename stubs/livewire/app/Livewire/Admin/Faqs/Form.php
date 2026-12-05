@@ -12,7 +12,9 @@ class Form extends Component
     public Faq $faq;
 
     public string $question = '';
+
     public string $answer = '';
+
     public bool $status = false;
 
     public function mount(?Faq $faq = null): void

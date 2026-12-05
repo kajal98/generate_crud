@@ -15,6 +15,7 @@ use Livewire\Component;
 class Login extends Component
 {
     public string $login = '';
+
     public string $password = '';
 
     public function mount()

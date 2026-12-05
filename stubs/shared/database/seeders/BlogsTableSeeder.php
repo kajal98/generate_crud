@@ -13,8 +13,8 @@ class BlogsTableSeeder extends Seeder
     public function run(): void
     {
         DB::table('blogs')->insert([
-        	'blog_category_id' => 1,
-        	'author' => 'ABC',
+            'blog_category_id' => 1,
+            'author' => 'ABC',
             'title' => 'Blog1',
             'slug' => 'blog1',
             'description' => '<p>This is description</p>',

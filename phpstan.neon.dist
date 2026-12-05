@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+        - config
+    ignoreErrors:
+        # Optional dependency: only used when crud.uploads.s3 is enabled (aws/aws-sdk-php-laravel).
+        - '#unknown class AWS#'

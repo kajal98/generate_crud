@@ -1,58 +1,26 @@
 <?php
 
+use Illuminate\Support\Facades\Http;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\ImageManager;
 
-if (! function_exists('register_time_zone')) {
-    function register_time_zone()
-    {
-        $ip_address = request()->ip();
-        $jsondata = @file_get_contents('https://ipapi.co/'.$ip_address.'/json/');
+/*
+| Helpers used by the published admin panel. Every function is prefixed with
+| crud_ so it cannot clash with the application's own global functions.
+*/
 
-        return $jsondata ? json_decode($jsondata) : null;
-    }
-}
-
-if (! function_exists('get_phone_code')) {
-    // Requires the optional pragmarx/countries package.
-    function get_phone_code($country_name)
-    {
-        return \PragmaRX\Countries\Package\Countries::where('cca2', $country_name)->first()->dialling->calling_code[0];
-    }
-}
-
-if (! function_exists('price_dropdown')) {
-    function price_dropdown($q)
-    {
-        $ret = [
-            '0-3k' => ['min' => '0', 'max' => '3000'],
-            '3k-6k' => ['min' => '3000', 'max' => '6000'],
-            '6k-9k' => ['min' => '6000', 'max' => '9000'],
-            '9k-12k' => ['min' => '9000', 'max' => '12000'],
-            '12k-15k' => ['min' => '12000', 'max' => '15000'],
-        ];
-
-        return $ret[$q];
-    }
-}
-
-if (! function_exists('get_timezone')) {
-    function get_timezone($time, $time_zone)
-    {
-        return \Carbon\Carbon::parse($time)->setTimezone(new DateTimeZone($time_zone));
-    }
-}
-
-if (! function_exists('send_message')) {
-    // Sends an SMS through msg91 using config('crud.sms').
-    function send_message($message, $mobile_number)
+if (! function_exists('crud_send_sms')) {
+    /**
+     * Send an SMS through msg91 using config('crud.sms').
+     */
+    function crud_send_sms(string $message, ?string $mobile_number): bool
     {
         $auth_key = config('crud.sms.msg91_auth_key');
         if (empty($auth_key) || empty($mobile_number)) {
             return false;
         }
 
-        $response = \Illuminate\Support\Facades\Http::timeout(30)->get('https://api.msg91.com/api/sendhttp.php', [
+        $response = Http::timeout(30)->get('https://api.msg91.com/api/sendhttp.php', [
             'sender' => config('crud.sms.msg91_sender'),
             'route' => 4,
             'authkey' => $auth_key,
@@ -66,7 +34,7 @@ if (! function_exists('send_message')) {
 }
 
 if (! function_exists('crud_resize_image')) {
-    function crud_resize_image($path, $width, $height)
+    function crud_resize_image(string $path, int $width, int $height): void
     {
         ImageManager::usingDriver(GdDriver::class)
             ->decodePath($path)
@@ -75,27 +43,30 @@ if (! function_exists('crud_resize_image')) {
     }
 }
 
-if (! function_exists('upload_tmp_path')) {
-    function upload_tmp_path($file)
+if (! function_exists('crud_upload_tmp_path')) {
+    function crud_upload_tmp_path(?string $file): string
     {
         return public_path("tmp/$file");
     }
 }
 
-if (! function_exists('upload_tmp_url')) {
-    function upload_tmp_url($file)
+if (! function_exists('crud_upload_tmp_url')) {
+    function crud_upload_tmp_url(?string $file): string
     {
         return asset("tmp/$file");
     }
 }
 
-if (! function_exists('upload_path')) {
-    function upload_path($file, $model, $variation = false, $relative = null)
+if (! function_exists('crud_upload_path')) {
+    /**
+     * @param  string|array<int, string>|false  $variation
+     */
+    function crud_upload_path(string $file, string $model, string|array|false $variation = false, ?bool $relative = null): string
     {
-        $use_aws = is_null($relative) ? config('crud.uploads.s3') : $relative;
-        $folder = '/uploads/'.(empty($variation) || $variation == 'original' ? $model : "{$model}-{$variation}");
+        $use_aws = is_null($relative) ? (bool) config('crud.uploads.s3') : $relative;
+        $folder = '/uploads/'.(empty($variation) || $variation === 'original' || is_array($variation) ? $model : "{$model}-{$variation}");
 
-        if (! $use_aws && ! is_array($variation) && ! file_exists(public_path().$folder)) {
+        if (! $use_aws && ! file_exists(public_path().$folder)) {
             @mkdir(public_path().$folder, 0755, true);
         }
 
@@ -103,29 +74,31 @@ if (! function_exists('upload_path')) {
     }
 }
 
-if (! function_exists('upload_url')) {
-    function upload_url($file, $model, $variation = false)
+if (! function_exists('crud_upload_url')) {
+    function crud_upload_url(?string $file, string $model, string|false $variation = false): string|false
     {
-        $use_aws = config('crud.uploads.s3');
-        $folder = '/uploads/'.(empty($variation) || $variation == 'original' ? $model : "{$model}-{$variation}");
-        if (! empty($file)) {
-            return $use_aws ? config('crud.uploads.s3_url')."$folder/$file" : asset("$folder/$file");
+        if (empty($file)) {
+            return false;
         }
 
-        return false;
+        $folder = '/uploads/'.(empty($variation) || $variation === 'original' ? $model : "{$model}-{$variation}");
+
+        return config('crud.uploads.s3') ? config('crud.uploads.s3_url')."$folder/$file" : asset("$folder/$file");
     }
 }
 
-if (! function_exists('upload_move')) {
-    // crud.uploads.s3 = true requires the optional aws/aws-sdk-php-laravel package.
-    function upload_move($file, $model, $variation = false, $source = false)
+if (! function_exists('crud_upload_move')) {
+    /**
+     * Copy an uploaded file from public/tmp into its upload folder.
+     * crud.uploads.s3 = true requires the optional aws/aws-sdk-php-laravel package.
+     */
+    function crud_upload_move(string $file, string $model, string|false $variation = false, string|false $source = false): void
     {
-        $use_aws = config('crud.uploads.s3');
-        $source = $source ? $source : upload_tmp_path($file);
-        $target = upload_path($file, $model, $variation);
-        if ($use_aws) {
-            $s3 = \AWS::createClient('s3');
-            $s3->putObject([
+        $source = $source ?: crud_upload_tmp_path($file);
+        $target = crud_upload_path($file, $model, $variation);
+
+        if (config('crud.uploads.s3')) {
+            AWS::createClient('s3')->putObject([
                 'Bucket' => config('crud.uploads.s3_bucket'),
                 'Key' => $target,
                 'SourceFile' => $source,
@@ -137,23 +110,29 @@ if (! function_exists('upload_move')) {
     }
 }
 
-if (! function_exists('upload_delete')) {
-    function upload_delete($file, $model, $variations = false)
+if (! function_exists('crud_upload_delete')) {
+    /**
+     * @param  array<int, string>|false  $variations
+     */
+    function crud_upload_delete(?string $file, string $model, array|false $variations = false): bool
     {
         if (empty($file)) {
             return false;
         }
+
         if (is_array($variations)) {
             foreach ($variations as $variation) {
-                @unlink(upload_path($file, $model, $variation, false));
+                @unlink(crud_upload_path($file, $model, $variation, false));
             }
         }
+
         if (config('crud.uploads.s3')) {
-            $s3 = \AWS::createClient('s3');
-            $s3->deleteObject([
+            AWS::createClient('s3')->deleteObject([
                 'Bucket' => config('crud.uploads.s3_bucket'),
-                'Key' => upload_path($file, $model, $variations, true),
+                'Key' => crud_upload_path($file, $model, $variations, true),
             ]);
         }
+
+        return true;
     }
 }

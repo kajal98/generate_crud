@@ -15,15 +15,25 @@ class Form extends Component
     public User $user;
 
     public string $name = '';
+
     public string $email = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
+
     public string $phone = '';
+
     public string $mobile = '';
+
     public string $address = '';
+
     public string $city = '';
+
     public string $state = '';
+
     public string $country = '';
+
     public bool $active = false;
 
     public function mount(?User $user = null): void

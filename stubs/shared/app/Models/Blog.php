@@ -29,15 +29,15 @@ class Blog extends Model
 
     public function setImageAttribute($file)
     {
-        $source_path = upload_tmp_path($file);
+        $source_path = crud_upload_tmp_path($file);
         if ($file && file_exists($source_path)) {
-            upload_move($file, 'blog');
+            crud_upload_move($file, 'blog');
             crud_resize_image($source_path, 946, 470);
-            upload_move($file, 'blog', 'front');
+            crud_upload_move($file, 'blog', 'front');
             crud_resize_image($source_path, 708, 464);
-            upload_move($file, 'blog', 'medium');
+            crud_upload_move($file, 'blog', 'medium');
             crud_resize_image($source_path, 58, 58);
-            upload_move($file, 'blog', 'thumb');
+            crud_upload_move($file, 'blog', 'thumb');
             @unlink($source_path);
             $this->deleteFile();
         }
@@ -51,7 +51,7 @@ class Blog extends Model
     public function image_url($type = 'original')
     {
         if (! empty($this->image)) {
-            return upload_url($this->image, 'blog', $type);
+            return crud_upload_url($this->image, 'blog', $type);
         }
 
         return asset('vendor/crud/images/default.jpg');
@@ -59,6 +59,6 @@ class Blog extends Model
 
     public function deleteFile()
     {
-        upload_delete($this->image, 'blog', ['original', 'thumb', 'medium']);
+        crud_upload_delete($this->image, 'blog', ['original', 'thumb', 'medium']);
     }
 }

@@ -51,7 +51,7 @@ class Index extends Component
         }
 
         if ($user->active) {
-            send_message('Your account is active now. Welcome aboard!', $user->phone);
+            crud_send_sms('Your account is active now. Welcome aboard!', $user->phone);
         }
 
         $this->message = 'Status updated successfully.';

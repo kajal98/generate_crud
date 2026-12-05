@@ -12,8 +12,11 @@ class Form extends Component
     public Testimonial $testimonial;
 
     public string $name = '';
+
     public string $designation = '';
+
     public string $text = '';
+
     public bool $status = false;
 
     public function mount(?Testimonial $testimonial = null): void

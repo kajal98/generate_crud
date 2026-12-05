@@ -21,6 +21,6 @@ class UploadController extends Controller
         $name = Str::random(40).'.'.$request->file('file')->extension();
         $request->file('file')->move(public_path('tmp'), $name);
 
-        return response()->json(['name' => $name, 'url' => upload_tmp_url($name)]);
+        return response()->json(['name' => $name, 'url' => crud_upload_tmp_url($name)]);
     }
 }
