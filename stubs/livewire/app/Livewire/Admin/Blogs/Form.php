@@ -19,14 +19,23 @@ class Form extends Component
     public Blog $blog;
 
     public string $title = '';
+
     public string $blog_category_id = '';
+
     public string $author = '';
+
     public string $description = '';
+
     public $photo;
+
     public string $meta_title = '';
+
     public string $meta_keyword = '';
+
     public string $meta_description = '';
+
     public bool $publish = false;
+
     public bool $is_archive = false;
 
     public function mount(?Blog $blog = null): void
@@ -69,7 +78,7 @@ class Form extends Component
         if ($this->photo) {
             $name = Str::random(40).'.'.$this->photo->extension();
             File::ensureDirectoryExists(public_path('tmp'));
-            File::copy($this->photo->getRealPath(), upload_tmp_path($name));
+            File::copy($this->photo->getRealPath(), crud_upload_tmp_path($name));
             $validated['image'] = $name;
         }
 

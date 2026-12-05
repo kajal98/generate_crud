@@ -68,7 +68,9 @@ php artisan vendor:publish --tag=crud-config
 ## Testing
 
 ```bash
-composer test
+composer test        # PHPUnit
+composer lint        # fix code style with Pint
+composer analyse     # Larastan static analysis
 ```
 
 ## Upgrading from v3
@@ -80,6 +82,15 @@ composer test
 * Logout is now a POST request to `/admin/logout`.
 * The `/` route is no longer taken over by the panel.
 * The package namespace is now `KajalPandya\LaravelCrud`.
+* Helpers are now prefixed with `crud_` so they can't clash with your app's functions. Rename calls in your own code:
+
+  | v3 | v4 |
+  |---|---|
+  | `send_message()` | `crud_send_sms()` |
+  | `upload_path()`, `upload_url()`, `upload_move()`, `upload_delete()` | `crud_upload_path()`, `crud_upload_url()`, `crud_upload_move()`, `crud_upload_delete()` |
+  | `upload_tmp_path()`, `upload_tmp_url()` | `crud_upload_tmp_path()`, `crud_upload_tmp_url()` |
+
+  `register_time_zone()`, `get_phone_code()`, `price_dropdown()` and `get_timezone()` were removed because the panel never used them. Copy them from the v3 `helpers.php` into your app if you rely on them.
 
 ## Screenshots
 

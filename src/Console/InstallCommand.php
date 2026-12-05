@@ -5,6 +5,7 @@ namespace KajalPandya\LaravelCrud\Console;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Composer;
+use Livewire\Livewire;
 use Symfony\Component\Finder\SplFileInfo;
 
 use function Laravel\Prompts\select;
@@ -49,7 +50,7 @@ class InstallCommand extends Command
             return self::FAILURE;
         }
 
-        if ($stack === 'livewire' && ! class_exists(\Livewire\Livewire::class)) {
+        if ($stack === 'livewire' && ! class_exists(Livewire::class)) {
             $this->components->info('Installing livewire/livewire...');
 
             if (! $composer->requirePackages(['livewire/livewire:^4.0'], false, $this->output, $this->composerBinary())) {
@@ -128,7 +129,7 @@ class InstallCommand extends Command
      */
     protected function detectStack(): string
     {
-        return class_exists(\Livewire\Livewire::class) ? 'livewire' : 'blade';
+        return class_exists(Livewire::class) ? 'livewire' : 'blade';
     }
 
     protected function composerBinary(): ?string

@@ -13,7 +13,9 @@ use Livewire\Component;
 class ChangePassword extends Component
 {
     public string $old_password = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
 
     public ?string $message = null;

@@ -13,6 +13,8 @@
 - Removed laravel/ui front-end auth and the `/` route override
 - Fixed the panel layout not loading jQuery (the page loader never cleared), delete buttons, and image upload never loading plupload
 - Package test suite (Testbench) and GitHub Actions CI
+- **Breaking:** helpers are prefixed with `crud_` (`send_message()` is now `crud_send_sms()`), and the unused `register_time_zone()`, `get_phone_code()`, `price_dropdown()` and `get_timezone()` helpers were removed
+- Laravel Pint code style and Larastan static analysis, both checked in CI
 
 ## v3.0.0 (2026-10-24)
 

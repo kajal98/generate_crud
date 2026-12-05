@@ -18,8 +18,11 @@ class Form extends Component
     public Extra $extra;
 
     public string $title = '';
+
     public string $code = '';
+
     public string $description = '';
+
     public $photo;
 
     public function mount(?Extra $extra = null): void
@@ -50,7 +53,7 @@ class Form extends Component
         if ($this->photo) {
             $name = Str::random(40).'.'.$this->photo->extension();
             File::ensureDirectoryExists(public_path('tmp'));
-            File::copy($this->photo->getRealPath(), upload_tmp_path($name));
+            File::copy($this->photo->getRealPath(), crud_upload_tmp_path($name));
             $validated['image'] = $name;
         }
 

@@ -35,7 +35,7 @@ return [
     | SMS
     |--------------------------------------------------------------------------
     |
-    | Used by send_message() to text users when their account is activated.
+    | Used by crud_send_sms() to text users when their account is activated.
     | Leave the key empty to turn SMS off.
     |
     */
